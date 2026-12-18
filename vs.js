@@ -41,13 +41,17 @@ LoadEverything().then(() => {
     let data = event.data;
     let oldData = event.oldData;
 
-    let isTeams = Object.keys(data.score[window.scoreboardNumber].team["1"].player).length > 1;
+    let scoreboard = data?.score?.[window.scoreboardNumber];
+    if (!scoreboard?.team?.["1"] || !scoreboard?.team?.["2"]) return;
+
+    let isTeams = Object.keys(scoreboard.team["1"].player || {}).length > 1;
 
     if (!isTeams) {
-      const teams = Object.values(data.score[window.scoreboardNumber].team);
+      const teams = Object.values(scoreboard.team);
       for (const [t, team] of teams.entries()) {
-        const players = Object.values(team.player);
-        for (const [p, player] of players.entries()) {
+        const players = Object.values(team.player || {});
+        for (const [, player] of players.entries()) {
+          if (!player) continue;
           SetInnerHtml(
             $(`.p${t + 1} .name`),
             `
@@ -86,9 +90,9 @@ LoadEverything().then(() => {
           let characterNames = [];
 
           if(!window.ONLINE_AVATAR && !window.PLAYER_AVATAR){
-            for (const [p, player] of Object.values(team.player).entries()) {
-              let characters = _.get(player, "character");
-              for (const c of Object.values(characters)) {
+            for (const [, pObj] of Object.values(team.player || {}).entries()) {
+              let characters = _.get(pObj, "character", {});
+              for (const c of Object.values(characters || {})) {
                 if (c.name) characterNames.push(c.name);
               }
             }
@@ -117,7 +121,7 @@ LoadEverything().then(() => {
 
           SetInnerHtml(
             $(`.p${t + 1} .flagcountry`),
-            player.country.asset
+            player.country?.asset
               ? `
               <div>
                   <div class='flag' style='background-image: url(../../${player.country.asset});'>
@@ -129,7 +133,7 @@ LoadEverything().then(() => {
 
           SetInnerHtml(
             $(`.p${t + 1} .flagstate`),
-            player.state.asset
+            player.state?.asset
               ? `
               <div>
                   <div class='flag' style='background-image: url(../../${player.state.asset});'>
@@ -168,7 +172,7 @@ LoadEverything().then(() => {
               `
                 <div class="player_avatar">
                   <div style="background-image: url('${
-                    player.online_avatar ? player.online_avatar : "./person.svg"
+                    player.online_avatar ? player.online_avatar : "./logo.png"
                   }');">
                   </div>
                 </div>
@@ -193,7 +197,7 @@ LoadEverything().then(() => {
               `
                 <div class="player_avatar">
                   <div style="background-image: url('${
-                    player.avatar ? '../../'+player.avatar : "./person.svg"
+                    player.avatar ? '../../'+player.avatar : "./logo.png"
                   }');">
                   </div>
                 </div>
@@ -216,12 +220,12 @@ LoadEverything().then(() => {
         }
       }
     } else {
-      const teams = Object.values(data.score[window.scoreboardNumber].team);
+      const teams = Object.values(scoreboard.team);
       for (const [t, team] of teams.entries()) {
         let teamName = team.teamName;
 
         let names = [];
-        for (const [p, player] of Object.values(team.player).entries()) {
+        for (const [, player] of Object.values(team.player || {}).entries()) {
           if (player && player.name) {
             names.push(await Transcript(player.name));
           }
@@ -330,10 +334,10 @@ LoadEverything().then(() => {
           );
         } else if (window.ONLINE_AVATAR) {
           let avatars_html = "";
-          for (const [p, player] of Object.values(team.player).entries()) {
+          for (const [, player] of Object.values(team.player || {}).entries()) {
             if (player)
               avatars_html += `<div style="background-image: url('${
-                player.online_avatar ? player.online_avatar : "./person.svg"
+                player.online_avatar ? player.online_avatar : "./logo.png"
               }');"></div>`;
           }
           SetInnerHtml(
@@ -359,10 +363,10 @@ LoadEverything().then(() => {
           );
         } else {
           let avatars_html = "";
-          for (const [p, player] of Object.values(team.player).entries()) {
+          for (const [, player] of Object.values(team.player || {}).entries()) {
             if (player)
               avatars_html += `<div style="background-image: url('${
-                player.avatar ? '../../'+player.avatar : "./person.svg"
+                player.avatar ? '../../'+player.avatar : "./logo.png"
               }');"></div>`;
           }
           SetInnerHtml(
@@ -390,11 +394,11 @@ LoadEverything().then(() => {
       }
     }
 
-    SetInnerHtml($(`.p1 .score`), String(data.score[window.scoreboardNumber].team["1"].score));
-    SetInnerHtml($(`.p2 .score`), String(data.score[window.scoreboardNumber].team["2"].score));
+    SetInnerHtml($(`.p1 .score`), String(scoreboard.team["1"].score));
+    SetInnerHtml($(`.p2 .score`), String(scoreboard.team["2"].score));
 
-    SetInnerHtml($(".tournament"), data.tournamentInfo.tournamentName);
-    SetInnerHtml($(".match"), data.score[window.scoreboardNumber].match);
+    SetInnerHtml($(".tournament"), data.tournamentInfo?.tournamentName || "");
+    SetInnerHtml($(".match"), scoreboard.match || "");
 
     let stage = null;
 
@@ -433,8 +437,8 @@ LoadEverything().then(() => {
 
     SetInnerHtml(
       $(".phase_best_of"),
-      data.score[window.scoreboardNumber].phase +
-        (data.score[window.scoreboardNumber].best_of_text ? ` | ${data.score[window.scoreboardNumber].best_of_text}` : "")
+      (scoreboard.phase || "") +
+        (scoreboard.best_of_text ? ` | ${scoreboard.best_of_text}` : "")
     );
   };
 });

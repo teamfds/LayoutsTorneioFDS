@@ -1,6 +1,9 @@
-<html>
+<!DOCTYPE html>
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bracket - Time FDS</title>
     <script src="../include/globals.js"></script>
     <link rel="stylesheet" href="../main.css" />
     <link rel="stylesheet" href="./bracket.css" />
@@ -19,11 +22,19 @@
         </div>
       </div>
     </div> -->
+    <svg class="lines"></svg>
     <div class="winners_container"></div>
     <div class="losers_container"></div>
-    <svg class="lines"></svg>
     <script>
-      window.ALWAYS_EXPAND = true;
+      const params = new URLSearchParams(window.location.search);
+      window.ALWAYS_EXPAND = params.get("always_expand") !== "0";
+      if (params.get("winners_only") === "1") {
+        window.WINNERS_ONLY = true;
+        document.body.classList.add("winners_only");
+      } else if (params.get("losers_only") === "1") {
+        window.LOSERS_ONLY = true;
+        document.body.classList.add("losers_only");
+      }
     </script>
     <script src="bracket.js"></script>
   </body>

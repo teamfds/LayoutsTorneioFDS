@@ -153,16 +153,17 @@ LoadEverything().then(() => {
 
   Update = async (event) => {
     let data = event.data;
-    let oldData = event.oldData;
+    let scoreboard = data?.score?.[window.scoreboardNumber];
+    if (!scoreboard?.team?.["1"] || !scoreboard?.team?.["2"]) return;
 
-    let isTeams = Object.keys(data.score[window.scoreboardNumber].team["1"].player).length > 1;
+    let isTeams = Object.keys(scoreboard.team["1"].player || {}).length > 1;
 
     if (!isTeams) {
       for (const [t, team] of [
-        data.score[window.scoreboardNumber].team["1"],
-        data.score[window.scoreboardNumber].team["2"],
+        scoreboard.team["1"],
+        scoreboard.team["2"],
       ].entries()) {
-        for (const [p, player] of [team.player["1"]].entries()) {
+        for (const [, player] of [team.player?.["1"]].entries()) {
           if (player) {
             SetInnerHtml(
               $(`.p${t + 1}.container .name`),
@@ -177,7 +178,7 @@ LoadEverything().then(() => {
 
             SetInnerHtml(
               $(`.p${t + 1} .flagcountry`),
-              player.country.asset
+              player.country?.asset
                 ? `
                   <div class='flag' style='background-image: url(../../${player.country.asset.toLowerCase()})'></div>
                   <div>${player.country.code}</div>
@@ -187,7 +188,7 @@ LoadEverything().then(() => {
 
             SetInnerHtml(
               $(`.p${t + 1} .flagstate`),
-              player.state.asset
+              player.state?.asset
                 ? `
                   <div class='flag' style='background-image: url(../../${player.state.asset})'></div>
                   <div>${player.state.code}</div>
@@ -249,33 +250,25 @@ LoadEverything().then(() => {
 
             SetInnerHtml(
               $(`.p${t + 1}.container .sponsor-container`),
-              `<div class='sponsor-logo' style='background-image: url(../../${player.sponsor_logo})'></div>`
+              player.sponsor_logo
+                ? `<div class='sponsor-logo' style='background-image: url(../../${player.sponsor_logo})'></div>`
+                : ""
             );
-
-            if ($(".sf6.online").length > 0) {
-              console.log(player.twitter);
-              console.log(player.pronoun);
-              if (!player.twitter && !player.pronoun) {
-                gsap.to($(`.p${t + 1}.chips`), { autoAlpha: 0 });
-              } else {
-                gsap.to($(`.p${t + 1}.chips`), { autoAlpha: 1 });
-              }
-            }
           }
         }
-        if(team.color && !tsh_settings["forceDefaultScoreColors"]) {
+        if (team.color && !tsh_settings?.forceDefaultScoreColors) {
           document.querySelector(':root').style.setProperty(`--p${t + 1}-score-bg-color`, team.color);
         }
       }
     } else {
       for (const [t, team] of [
-        data.score[window.scoreboardNumber].team["1"],
-        data.score[window.scoreboardNumber].team["2"],
+        scoreboard.team["1"],
+        scoreboard.team["2"],
       ].entries()) {
         let teamName = team.teamName;
 
         let names = [];
-        for (const [p, player] of Object.values(team.player).entries()) {
+        for (const [, player] of Object.values(team.player || {}).entries()) {
           if (player && player.name) {
             names.push(await Transcript(player.name));
           }
@@ -317,7 +310,7 @@ LoadEverything().then(() => {
 
         SetInnerHtml($(`.p${t + 1}.container .online_avatar`), "");
 
-        SetInnerHtml($(`.p${t + 1} .twitter`), 
+        SetInnerHtml($(`.p${t + 1} .twitter`),
           playerNames != team.teamName ? playerNames : ""
         );
 
@@ -325,20 +318,21 @@ LoadEverything().then(() => {
 
         SetInnerHtml($(`.p${t + 1}.container .sponsor-container`), "");
 
-        if(team.color) {
+        if (team.color && !tsh_settings?.forceDefaultScoreColors) {
           document.querySelector(':root').style.setProperty(`--p${t + 1}-score-bg-color`, team.color);
         }
       }
     }
 
-    SetInnerHtml($(".tournament_name"), data.tournamentInfo.tournamentName);
+    SetInnerHtml($(".tournament_name"), data.tournamentInfo?.tournamentName || "");
 
-    SetInnerHtml($(".match"), data.score[window.scoreboardNumber].match);
+    SetInnerHtml($(".match"), scoreboard.match || "");
 
     let phaseTexts = [];
-    if (data.score[window.scoreboardNumber].phase) phaseTexts.push(data.score[window.scoreboardNumber].phase);
-    if (data.score[window.scoreboardNumber].best_of_text) phaseTexts.push(data.score[window.scoreboardNumber].best_of_text);
+    if (scoreboard.phase) phaseTexts.push(scoreboard.phase);
+    if (scoreboard.best_of_text) phaseTexts.push(scoreboard.best_of_text);
 
+    // Mantido comentado pois .info.container e .info.top.container compartilham a mesma área no overlay_FDS_v3.png
     // SetInnerHtml($(".phase"), phaseTexts.join(" - "));
   };
 });

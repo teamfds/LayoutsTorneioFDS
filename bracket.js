@@ -116,7 +116,15 @@ LoadEverything().then(() => {
     let oldData = event.oldData;
 
     if (
-      !oldData.bracket || !oldData ||
+      !data?.bracket?.bracket?.rounds ||
+      !data?.bracket?.players?.slot
+    ) {
+      return;
+    }
+
+    if (
+      !oldData ||
+      !oldData.bracket ||
       JSON.stringify(data.bracket.bracket) !=
         JSON.stringify(oldData.bracket.bracket)
     ) {
@@ -158,7 +166,8 @@ LoadEverything().then(() => {
       $(":root").css("--flag-height", size - size * 0.4);
 
       if (
-        !oldData.bracket ||
+        !oldData?.bracket?.players ||
+        !oldData?.bracket?.bracket?.rounds ||
         Object.keys(oldData.bracket.players).length !=
           Object.keys(data.bracket.players).length ||
         progressionsIn != _.get(oldData, "bracket.bracket.progressionsIn") ||
@@ -221,7 +230,7 @@ LoadEverything().then(() => {
               html += `<div class="slot slot_${i + 1}">`;
               Object.values(slot.playerId).forEach((playerId, p) => {
                 html += `
-                  <div class="slot_p_${p} player container">
+                  <div class="p_${playerId} slot_p_${p} player container">
                     <div class="icon avatar"></div>
                     <div class="icon online_avatar"></div>
                     <div class="name_twitter">
@@ -487,11 +496,7 @@ LoadEverything().then(() => {
 
       // UPDATE SCORES
       Object.entries(bracket).forEach(function ([roundKey, round], r) {
-        if (parseInt(roundKey) < 0) {
-          baseClass = "losers_container";
-        } else {
-          baseClass = "winners_container";
-        }
+        let baseClass = parseInt(roundKey) < 0 ? "losers_container" : "winners_container";
 
         SetInnerHtml(
           $(`.${baseClass} .round_${parseInt(roundKey)} .round_name`),
@@ -599,14 +604,14 @@ LoadEverything().then(() => {
 
               SetInnerHtml(
                 $(element).find(`.flagcountry`),
-                player && player.country.asset
+                player && player.country?.asset
                   ? `<div class='flag' style='background-image: url(../../${player.country.asset.toLowerCase()})'></div>`
                   : ""
               );
 
               SetInnerHtml(
                 $(element).find(`.flagstate`),
-                player && player.state.asset
+                player && player.state?.asset
                   ? `<div class='flag' style='background-image: url(../../${player.state.asset})'></div>`
                   : ""
               );
@@ -637,7 +642,7 @@ LoadEverything().then(() => {
                 $(element).find(`.online_avatar`),
                 player && player.online_avatar
                   ? `<div style="background-image: url('${player.online_avatar}')"></div>`
-                  : '<div style="background: gray)"></div>'
+                  : '<div style="background: #3f3f46"></div>'
               );
 
               SetInnerHtml(
@@ -651,9 +656,9 @@ LoadEverything().then(() => {
 
               SetInnerHtml(
                 $(element).find(`.sponsor-container`),
-                `<div class='sponsor-logo' style='background-image: url(../../${
-                  player ? player.sponsor_logo : ""
-                })'></div>`
+                player && player.sponsor_logo
+                  ? `<div class='sponsor-logo' style='background-image: url(../../${player.sponsor_logo})'></div>`
+                  : ""
               );
             } else {
               // Doubles/Teams

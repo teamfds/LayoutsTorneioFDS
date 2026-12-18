@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: "LemonMilk";
-  src: url("LEMONMILK-Regular.otf") format("truetype");
+  src: url("LEMONMILK-Regular.otf") format("opentype");
 }
 
 body {
@@ -15,8 +15,8 @@ body {
   opacity: 0;
   overflow: hidden;
   margin: 0;
-  width: 1920px;
-  height: 1080px;
+  width: 100vw;
+  height: 100vh;
 }
 
 .stage {
@@ -36,7 +36,6 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-image: url(./bg.png);
   filter: blur(5px) brightness(0.9);
 }
 
@@ -139,8 +138,7 @@ body {
   flex-direction: row;
   align-content: center;
   justify-content: flex-end;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding: 0 16px;
   z-index: 9;
   overflow: hidden;
 }
@@ -208,10 +206,11 @@ body {
 }
 
 .container .name {
-  font-size: 44px;
+  font-size: clamp(24px, 5vh, 44px);
   overflow: hidden;
   text-align: center;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .container .name .text > span {
@@ -242,10 +241,10 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 600px;
-  height: 600px;
+  width: min(600px, 55vh);
+  height: min(600px, 55vh);
   transform-origin: center;
-  background-image: url("../logo.png");
+  background-image: url("logo.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -260,9 +259,13 @@ body {
 }
 
 .losers_badge {
-  font-size: 24px;
-  width: 32px;
-  height: 32px;
+  font-size: clamp(16px, 2.4vh, 24px);
+  width: clamp(24px, 3.2vh, 32px);
+  height: clamp(24px, 3.2vh, 32px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   opacity: 0;
   border-radius: 50%;
   font-weight: 900;
@@ -282,10 +285,10 @@ body {
 
 .info {
   position: absolute;
-  top: 680px;
+  top: 63%;
   left: 50%;
   transform: translateX(-50%);
-  width: 800px;
+  width: min(800px, 80vw);
   display: flex;
   flex-direction: column;
   z-index: 9;
@@ -361,8 +364,12 @@ body {
 }
 
 .score {
-  width: 60px;
-  font-size: 64px;
+  min-width: 52px;
+  width: auto;
+  font-size: clamp(32px, 7vh, 64px);
+  line-height: 1;
+  text-align: center;
+  flex-shrink: 0;
 }
 
 .p1 .score {

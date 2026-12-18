@@ -1,6 +1,9 @@
-<html>
+<!DOCTYPE html>
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Versus - Time FDS</title>
     <script src="../include/globals.js"></script>
     <link rel="stylesheet" href="../main.css" />
     <link rel="stylesheet" href="./vs.css" />
@@ -34,6 +37,11 @@
     <div class="p1 team"></div>
     <div class="p2 team"></div>
 
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("online_avatar") === "1") window.ONLINE_AVATAR = true;
+      if (params.get("player_avatar") === "1") window.PLAYER_AVATAR = true;
+    </script>
     <script src="vs.js"></script>
   </body>
 </html>
